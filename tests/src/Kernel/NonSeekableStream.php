@@ -1,6 +1,6 @@
 <?php
 
-namespace Drupal\Tests\iq_stage_file_proxy\StreamWrapper;
+namespace Drupal\Tests\iq_stage_file_proxy\Kernel;
 
 /**
  * A read-only stream wrapper that cannot seek, like PHP's HTTP wrapper.

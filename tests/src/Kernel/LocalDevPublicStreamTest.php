@@ -3,7 +3,6 @@
 namespace Drupal\Tests\iq_stage_file_proxy\Kernel;
 
 use Drupal\KernelTests\KernelTestBase;
-use Drupal\Tests\iq_stage_file_proxy\StreamWrapper\NonSeekableStream;
 use Drupal\iq_stage_file_proxy\StreamWrapper\LocalDevPublicStream;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
