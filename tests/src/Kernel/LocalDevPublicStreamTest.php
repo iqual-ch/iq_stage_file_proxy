@@ -14,6 +14,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  *
  * @coversDefaultClass \Drupal\iq_stage_file_proxy\StreamWrapper\LocalDevPublicStream
  * @group iq_stage_file_proxy
+ * @requires extension gd
  */
 #[CoversClass(LocalDevPublicStream::class)]
 #[Group('iq_stage_file_proxy')]
