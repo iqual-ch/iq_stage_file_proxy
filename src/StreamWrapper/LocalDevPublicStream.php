@@ -137,7 +137,15 @@ class LocalDevPublicStream extends PublicStream {
     $this->uri = $uri;
     // Check if we need to fetch the file from the remote instance,
     // i.e. if the file is not found on our local filesystem.
-    $path = $this->fetchFromRemoteInstance($this->uri) ?: $this->getLocalPath();
+    $remotePath = $this->fetchFromRemoteInstance($this->uri);
+    if ($remotePath !== FALSE) {
+      $this->handle = $this->openRemoteAsset($remotePath, $mode, $options);
+      if ((bool) $this->handle && $options & STREAM_USE_PATH) {
+        $opened_path = $remotePath;
+      }
+      return (bool) $this->handle;
+    }
+    $path = $this->getLocalPath();
 
     // The rest is a copy+n+paste from PublicStream::stream_open().
     $this->handle = ($options & STREAM_REPORT_ERRORS) ? fopen($path, $mode) : @fopen($path, $mode);
@@ -147,6 +155,43 @@ class LocalDevPublicStream extends PublicStream {
     }
 
     return (bool) $this->handle;
+  }
+
+  /**
+   * Opens an asset on the remote instance as a seekable local stream.
+   *
+   * Remote (HTTP) streams cannot seek, but readers such as getimagesize()
+   * seek past large metadata blocks (e.g. JPEG EXIF segments) and fail on
+   * them. The asset is therefore buffered into a php://temp stream, which
+   * lives in memory and spills over to a temporary file for larger assets.
+   *
+   * @param string $remotePath
+   *   The absolute URL of the asset on the remote instance.
+   * @param string $mode
+   *   The read mode passed to stream_open().
+   * @param int $options
+   *   The options passed to stream_open().
+   *
+   * @return resource|false
+   *   A seekable stream positioned at the start of the asset, or FALSE if the
+   *   asset could not be read.
+   */
+  private function openRemoteAsset(string $remotePath, string $mode, int $options) {
+    $remote = ($options & STREAM_REPORT_ERRORS) ? fopen($remotePath, $mode) : @fopen($remotePath, $mode);
+    if (!$remote) {
+      return FALSE;
+    }
+    $buffer = fopen('php://temp', 'w+b');
+    $copied = $buffer ? stream_copy_to_stream($remote, $buffer) : FALSE;
+    fclose($remote);
+    if ($copied === FALSE) {
+      if ($buffer) {
+        fclose($buffer);
+      }
+      return FALSE;
+    }
+    rewind($buffer);
+    return $buffer;
   }
 
   /**
